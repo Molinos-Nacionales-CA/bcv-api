@@ -1,0 +1,77 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Nueva API key{% endblock %}
+{% block section %}Acceso{% endblock %}
+{% block page_title %}Nueva API key{% endblock %}
+
+{% block content %}
+    <div class="max-w-3xl">
+        <p class="text-sm text-slate-500">
+            La clave completa se mostrará una sola vez. Guárdala en el consumidor antes de salir de esta pantalla.
+        </p>
+
+        <form method="POST" action="/admin/api-keys" class="card mt-6 space-y-6">
+            {{ csrf_field() }}
+
+            <div>
+                <label for="name" class="field-label">Nombre</label>
+                <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    value="{{ old("name", "") }}"
+                    required
+                    maxlength="100"
+                    class="field-input"
+                    placeholder="monaca-web, aveiro-core, etc."
+                >
+                {% if error("name") %}
+                    <p class="field-error">{{ error("name") }}</p>
+                {% endif %}
+                <p class="mt-1.5 text-xs text-slate-400">Sirve para identificar al consumidor. No es único.</p>
+            </div>
+
+            <div>
+                <p class="field-label">Permisos</p>
+                <div class="space-y-3 rounded-xl border border-monaca-100 bg-monaca-50/40 p-4">
+                    <label class="flex items-start gap-3">
+                        <input type="checkbox" name="scope_read" value="1" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-monaca-600 focus:ring-monaca-500">
+                        <span>
+                            <span class="block text-sm font-medium text-slate-800">Consultar tasas</span>
+                            <span class="block text-xs text-slate-500">Permite <code>GET /api/v1/rates</code> y el histórico.</span>
+                        </span>
+                    </label>
+
+                    <label class="flex items-start gap-3">
+                        <input type="checkbox" name="scope_refresh" value="1" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-monaca-600 focus:ring-monaca-500">
+                        <span>
+                            <span class="block text-sm font-medium text-slate-800">Forzar actualización</span>
+                            <span class="block text-xs text-slate-500">Permite <code>POST /api/v1/rates/refresh</code>.</span>
+                        </span>
+                    </label>
+                </div>
+                {% if error("scope_read") %}
+                    <p class="field-error">{{ error("scope_read") }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="expiration" class="field-label">Expiración</label>
+                <select id="expiration" name="expiration" class="field-input">
+                    <option value="never" {% if old("expiration", "never") == "never" %}selected{% endif %}>Nunca</option>
+                    <option value="30" {% if old("expiration") == "30" %}selected{% endif %}>30 días</option>
+                    <option value="90" {% if old("expiration") == "90" %}selected{% endif %}>90 días</option>
+                    <option value="365" {% if old("expiration") == "365" %}selected{% endif %}>1 año</option>
+                </select>
+                {% if error("expiration") %}
+                    <p class="field-error">{{ error("expiration") }}</p>
+                {% endif %}
+            </div>
+
+            <div class="flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+                <a href="/admin/api-keys" class="btn-secondary">Cancelar</a>
+                <button type="submit" class="btn-primary">Crear API key</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

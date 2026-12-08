@@ -1,0 +1,16 @@
+/target
+/node_modules
+/.env
+/.env.*
+!/.env.example
+/public/build
+/public/hot
+/storage/*.key
+/storage/app/*
+!/storage/app/.gitkeep
+!/storage/app/public
+/storage/logs/*
+!/storage/logs/.gitkeep
+.DS_Store
+.idea
+*.log

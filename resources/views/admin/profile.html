@@ -1,0 +1,117 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Mi perfil{% endblock %}
+{% block section %}Cuenta{% endblock %}
+{% block page_title %}Mi perfil{% endblock %}
+
+{% block content %}
+    <div class="max-w-3xl space-y-6">
+        <section class="card">
+            <p class="text-sm font-semibold uppercase tracking-[0.18em] text-monaca-600">Datos personales</p>
+            <h2 class="mt-2 text-xl font-bold text-slate-900">Tu cuenta</h2>
+            <p class="mt-1 text-sm text-slate-500">Actualiza tu nombre y correo electrónico.</p>
+
+            <form method="POST" action="/admin/profile" class="mt-6 space-y-5">
+                {{ csrf_field() }}
+
+                <div>
+                    <label for="name" class="field-label">Nombre</label>
+                    <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        value="{{ old("name", profile.name) }}"
+                        required
+                        maxlength="255"
+                        class="field-input"
+                    >
+                    {% if error("name", form="profile") %}
+                        <p class="field-error">{{ error("name", form="profile") }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="email" class="field-label">Correo electrónico</label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value="{{ old("email", profile.email) }}"
+                        required
+                        class="field-input"
+                    >
+                    {% if error("email", form="profile") %}
+                        <p class="field-error">{{ error("email", form="profile") }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="flex justify-end border-t border-slate-100 pt-5">
+                    <button type="submit" class="btn-primary">Guardar cambios</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <p class="text-sm font-semibold uppercase tracking-[0.18em] text-monaca-600">Seguridad</p>
+            <h2 class="mt-2 text-xl font-bold text-slate-900">Cambiar contraseña</h2>
+            <p class="mt-1 text-sm text-slate-500">
+                Al cambiarla se cerrarán las sesiones en otros dispositivos.
+            </p>
+
+            <form method="POST" action="/admin/profile/password" class="mt-6 space-y-5">
+                {{ csrf_field() }}
+
+                <div>
+                    <label for="current_password" class="field-label">Contraseña actual</label>
+                    <input
+                        id="current_password"
+                        name="current_password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        class="field-input"
+                        placeholder="••••••••"
+                    >
+                    {% if error("current_password", form="password") %}
+                        <p class="field-error">{{ error("current_password", form="password") }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="password" class="field-label">Nueva contraseña</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autocomplete="new-password"
+                            required
+                            class="field-input"
+                            placeholder="••••••••"
+                        >
+                        {% if error("password", form="password") %}
+                            <p class="field-error">{{ error("password", form="password") }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="password_confirmation" class="field-label">Confirmar contraseña</label>
+                        <input
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            type="password"
+                            autocomplete="new-password"
+                            required
+                            class="field-input"
+                            placeholder="••••••••"
+                        >
+                    </div>
+                </div>
+
+                <div class="flex justify-end border-t border-slate-100 pt-5">
+                    <button type="submit" class="btn-primary">Actualizar contraseña</button>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

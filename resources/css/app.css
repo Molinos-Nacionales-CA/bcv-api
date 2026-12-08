@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+
+@source '../views';
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+    --color-monaca-50: #e9f8ef;
+    --color-monaca-100: #c9efd8;
+    --color-monaca-200: #96e1b5;
+    --color-monaca-300: #5ed08d;
+    --color-monaca-400: #22bd66;
+    --color-monaca-500: #00ae42;
+    --color-monaca-600: #009c3c;
+    --color-monaca-700: #008334;
+    --color-monaca-800: #006935;
+    --color-monaca-900: #004c26;
+    --color-monaca-logo: #00a950;
+    --color-monaca-yellow: #ffdd00;
+}
+
+@layer base {
+    body {
+        @apply bg-slate-50 font-sans text-slate-700 antialiased;
+    }
+
+    ::selection {
+        @apply bg-monaca-200 text-monaca-900;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply bg-monaca-600 text-white shadow-lg shadow-monaca-600/20 hover:bg-monaca-700 focus-visible:outline-monaca-600;
+    }
+
+    .btn-secondary {
+        @apply border border-monaca-200 bg-white text-monaca-800 hover:border-monaca-300 hover:bg-monaca-50 focus-visible:outline-monaca-600;
+    }
+
+    .btn-danger {
+        @apply bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600;
+    }
+
+    .field-label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700;
+    }
+
+    .field-input {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-monaca-500 focus:ring-4 focus:ring-monaca-100;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-sm font-medium text-red-600;
+    }
+
+    .card {
+        @apply rounded-xl border border-slate-100 bg-white p-6 shadow-sm shadow-slate-200/50;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+
+    .sidebar-link {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/85 transition hover:bg-black/10 hover:text-white;
+    }
+
+    .sidebar-link-active {
+        @apply flex items-center gap-3 rounded-lg bg-black/15 px-3 py-2.5 text-sm font-semibold text-white;
+    }
+}

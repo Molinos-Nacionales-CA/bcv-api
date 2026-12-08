@@ -1,0 +1,104 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Editar usuario{% endblock %}
+{% block section %}Administración{% endblock %}
+{% block page_title %}Editar usuario{% endblock %}
+
+{% block content %}
+    <div class="max-w-3xl">
+        <div class="flex items-center justify-between gap-3">
+            <a href="/admin/users" class="text-sm font-medium text-slate-500 hover:text-slate-700">← Volver a usuarios</a>
+            {% if target.active %}
+                <span class="badge bg-monaca-50 text-monaca-800">Activo</span>
+            {% else %}
+                <span class="badge bg-slate-100 text-slate-600">Inactivo</span>
+            {% endif %}
+        </div>
+
+        <form method="POST" action="/admin/users/{{ target.id }}" class="card mt-6 space-y-6">
+            {{ csrf_field() }}
+
+            <div>
+                <label for="name" class="field-label">Nombre</label>
+                <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    value="{{ old("name", target.name) }}"
+                    required
+                    maxlength="255"
+                    class="field-input"
+                >
+                {% if error("name") %}
+                    <p class="field-error">{{ error("name") }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="email" class="field-label">Correo electrónico</label>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value="{{ old("email", target.email) }}"
+                    required
+                    class="field-input"
+                >
+                {% if error("email") %}
+                    <p class="field-error">{{ error("email") }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="active" class="field-label">Estado</label>
+                {% set active_value = "1" if target.active else "0" %}
+                <select id="active" name="active" class="field-input">
+                    <option value="1" {% if old("active", active_value) == "1" %}selected{% endif %}>Activo</option>
+                    <option value="0" {% if old("active", active_value) == "0" %}selected{% endif %}>Inactivo</option>
+                </select>
+                {% if error("active") %}
+                    <p class="field-error">{{ error("active") }}</p>
+                {% endif %}
+            </div>
+
+            <div class="rounded-xl border border-monaca-100 bg-monaca-50/40 p-4">
+                <p class="text-sm font-semibold text-slate-800">Cambiar contraseña</p>
+                <p class="mt-1 text-xs text-slate-500">Déjala vacía para conservar la contraseña actual.</p>
+
+                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="password" class="field-label">Nueva contraseña</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autocomplete="new-password"
+                            class="field-input"
+                            placeholder="••••••••"
+                        >
+                        {% if error("password") %}
+                            <p class="field-error">{{ error("password") }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="password_confirmation" class="field-label">Confirmar contraseña</label>
+                        <input
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            type="password"
+                            autocomplete="new-password"
+                            class="field-input"
+                            placeholder="••••••••"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+                <a href="/admin/users" class="btn-secondary">Cancelar</a>
+                <button type="submit" class="btn-primary">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

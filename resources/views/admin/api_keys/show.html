@@ -1,0 +1,90 @@
+{% extends "layouts.admin" %}
+
+{% block title %}{{ key.name }}{% endblock %}
+{% block section %}Acceso{% endblock %}
+{% block page_title %}Detalle de API key{% endblock %}
+
+{% block content %}
+    <div class="max-w-3xl">
+        <div class="flex items-center justify-between gap-3">
+            <a href="/admin/api-keys" class="text-sm font-medium text-slate-500 hover:text-slate-700">← Volver a API keys</a>
+            {% if key.status == "Activa" %}
+                <span class="badge bg-monaca-50 text-monaca-800">{{ key.status }}</span>
+            {% elif key.status == "Expirada" %}
+                <span class="badge bg-amber-50 text-amber-700">{{ key.status }}</span>
+            {% else %}
+                <span class="badge bg-red-50 text-red-700">{{ key.status }}</span>
+            {% endif %}
+        </div>
+
+        {% if session("new_api_key") %}
+            <div class="mt-6 rounded-xl border border-monaca-yellow bg-monaca-yellow/15 p-5" x-data="{ copied: false }">
+                <p class="text-sm font-semibold text-monaca-900">Guarda esta key ahora</p>
+                <p class="mt-1 text-xs text-monaca-800">Por seguridad no se volverá a mostrar. Si la pierdes, crea una nueva y revoca esta.</p>
+
+                <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+                    <code class="min-w-0 flex-1 break-all rounded-lg border border-monaca-yellow/40 bg-white px-4 py-3 font-mono text-sm text-monaca-900">{{ session("new_api_key") }}</code>
+                    <button
+                        type="button"
+                        class="btn-primary shrink-0"
+                        @click="navigator.clipboard.writeText('{{ session("new_api_key") }}'); copied = true; setTimeout(() => copied = false, 1500)"
+                    >
+                        <span x-show="!copied">Copiar</span>
+                        <span x-show="copied" x-cloak>Copiada</span>
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+
+        <section class="card mt-6">
+            <dl class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Nombre</dt>
+                    <dd class="mt-1 text-sm font-medium text-slate-900">{{ key.name }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Key</dt>
+                    <dd class="mt-1 font-mono text-sm text-slate-700">{{ key.display_key }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Permisos</dt>
+                    <dd class="mt-1 text-sm text-slate-700">{{ key.scopes }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Creada</dt>
+                    <dd class="mt-1 text-sm text-slate-700">{{ key.created_at }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Último uso</dt>
+                    <dd class="mt-1 text-sm text-slate-700">{{ key.last_used_at }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Última IP</dt>
+                    <dd class="mt-1 font-mono text-sm text-slate-700">{{ key.last_used_ip }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Expira</dt>
+                    <dd class="mt-1 text-sm text-slate-700">{{ key.expires_at }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Revocada</dt>
+                    <dd class="mt-1 text-sm text-slate-700">{{ key.revoked_at }}</dd>
+                </div>
+            </dl>
+
+            <div class="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+                {% if key.status != "Revocada" %}
+                    <form method="POST" action="/admin/api-keys/{{ key.id }}/revoke" onsubmit="return confirm('¿Revocar esta API key? Los consumidores dejarán de tener acceso inmediatamente.');">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn-danger">Revocar API key</button>
+                    </form>
+                {% else %}
+                    <form method="POST" action="/admin/api-keys/{{ key.id }}/delete" onsubmit="return confirm('¿Eliminar definitivamente esta API key revocada?');">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn-danger">Eliminar API key</button>
+                    </form>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+{% endblock %}

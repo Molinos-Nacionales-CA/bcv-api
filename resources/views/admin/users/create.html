@@ -1,0 +1,95 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Nuevo usuario{% endblock %}
+{% block section %}Administración{% endblock %}
+{% block page_title %}Nuevo usuario{% endblock %}
+
+{% block content %}
+    <div class="max-w-3xl">
+        <p class="text-sm text-slate-500">Crea un usuario con acceso al panel de administración.</p>
+
+        <form method="POST" action="/admin/users" class="card mt-6 space-y-6">
+            {{ csrf_field() }}
+
+            <div>
+                <label for="name" class="field-label">Nombre</label>
+                <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    value="{{ old("name", "") }}"
+                    required
+                    maxlength="255"
+                    class="field-input"
+                    placeholder="Nombre y apellido"
+                >
+                {% if error("name") %}
+                    <p class="field-error">{{ error("name") }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="email" class="field-label">Correo electrónico</label>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value="{{ old("email", "") }}"
+                    required
+                    class="field-input"
+                    placeholder="usuario@example.com"
+                >
+                {% if error("email") %}
+                    <p class="field-error">{{ error("email") }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="active" class="field-label">Estado</label>
+                <select id="active" name="active" class="field-input">
+                    <option value="1" {% if old("active", "1") == "1" %}selected{% endif %}>Activo</option>
+                    <option value="0" {% if old("active", "1") == "0" %}selected{% endif %}>Inactivo</option>
+                </select>
+                {% if error("active") %}
+                    <p class="field-error">{{ error("active") }}</p>
+                {% endif %}
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="password" class="field-label">Contraseña</label>
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        autocomplete="new-password"
+                        required
+                        class="field-input"
+                        placeholder="••••••••"
+                    >
+                    {% if error("password") %}
+                        <p class="field-error">{{ error("password") }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="password_confirmation" class="field-label">Confirmar contraseña</label>
+                    <input
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        type="password"
+                        autocomplete="new-password"
+                        required
+                        class="field-input"
+                        placeholder="••••••••"
+                    >
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+                <a href="/admin/users" class="btn-secondary">Cancelar</a>
+                <button type="submit" class="btn-primary">Crear usuario</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

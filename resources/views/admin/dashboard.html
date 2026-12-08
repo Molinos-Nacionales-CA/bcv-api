@@ -1,0 +1,168 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block section %}General{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+    <section class="overflow-hidden rounded-[2rem] bg-monaca-logo px-6 py-8 text-white sm:px-9 sm:py-10">
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-2xl">
+                <span class="badge bg-black/10 text-white ring-1 ring-white/25">Panel de gestión</span>
+                <h2 class="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">
+                    Hola, {{ admin_name }}.
+                </h2>
+                <p class="mt-4 text-sm leading-7 text-white/85">
+                    Consulta las tasas oficiales del BCV, revisa el histórico y administra las claves de acceso de la API.
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <form method="POST" action="/admin/status/refresh">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn bg-monaca-yellow text-monaca-900 hover:bg-yellow-300">
+                        Actualizar BCV
+                    </button>
+                </form>
+                <a href="/admin/api-keys/create" class="btn border border-white/25 bg-black/15 text-white hover:bg-black/20">Nueva API key</a>
+                <a href="/admin/status" class="btn border border-white/25 bg-black/10 text-white hover:bg-black/15">Ver estado</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="card">
+            <p class="text-sm font-medium text-slate-500">API keys activas</p>
+            <p class="mt-3 text-3xl font-bold text-slate-900">{{ active_keys }}</p>
+            <a href="/admin/api-keys" class="mt-3 inline-flex text-xs font-semibold text-monaca-700 hover:text-monaca-800">Gestionar keys →</a>
+        </article>
+
+        <article class="card">
+            <p class="text-sm font-medium text-slate-500">Última tasa USD</p>
+            {% if rates %}
+                {% set usd = rates[0] %}
+                <p class="mt-3 text-3xl font-bold text-slate-900">{{ usd.rate }}</p>
+                <p class="mt-1 text-xs text-slate-400">{{ usd.rate_date }}</p>
+            {% else %}
+                <p class="mt-3 text-3xl font-bold text-slate-300">—</p>
+                <p class="mt-1 text-xs text-slate-400">Sin datos</p>
+            {% endif %}
+        </article>
+
+        <article class="card">
+            <p class="text-sm font-medium text-slate-500">Último intento BCV</p>
+            {% if last_fetch %}
+                <p class="mt-3 text-xl font-bold {% if last_fetch.status == 'failed' %}text-red-600{% elif last_fetch.status == 'partial' %}text-amber-600{% else %}text-monaca-600{% endif %}">
+                    {{ last_fetch.status }}
+                </p>
+                <p class="mt-1 text-xs text-slate-400">{{ last_fetch.started_at }}</p>
+            {% else %}
+                <p class="mt-3 text-xl font-bold text-slate-300">—</p>
+                <p class="mt-1 text-xs text-slate-400">Sin consultas</p>
+            {% endif %}
+        </article>
+
+        <article class="card">
+            <p class="text-sm font-medium text-slate-500">Última consulta exitosa</p>
+            {% if last_success %}
+                <p class="mt-3 text-xl font-bold text-slate-900">{{ last_success.source_date }}</p>
+                <p class="mt-1 text-xs text-slate-400">{{ last_success.started_at }}</p>
+            {% else %}
+                <p class="mt-3 text-xl font-bold text-slate-300">—</p>
+                <p class="mt-1 text-xs text-slate-400">Sin consultas</p>
+            {% endif %}
+        </article>
+    </div>
+
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 class="text-lg font-semibold text-slate-900">Tasas actuales</h2>
+        <div class="flex gap-2">
+            <a href="/admin/status" class="btn-secondary">Ver estado del BCV</a>
+            <a href="/admin/api-keys/create" class="btn-primary">Nueva API key</a>
+        </div>
+    </div>
+
+    <section class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[720px] text-left">
+                <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-400">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">Moneda</th>
+                        <th class="px-4 py-3 font-semibold">Tasa</th>
+                        <th class="px-4 py-3 font-semibold">Fecha valor</th>
+                        <th class="px-4 py-3 font-semibold">Consultada</th>
+                        <th class="px-5 py-3 font-semibold">Estado</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for rate in rates %}
+                        <tr class="hover:bg-slate-50/60">
+                            <td class="px-5 py-3 text-sm font-semibold text-slate-900">{{ rate.currency_code }}</td>
+                            <td class="px-4 py-3 font-mono text-sm text-slate-700">{{ rate.rate }}</td>
+                            <td class="px-4 py-3 text-sm text-slate-500">{{ rate.rate_date }}</td>
+                            <td class="px-4 py-3 text-xs text-slate-400">{{ rate.fetched_at }}</td>
+                            <td class="px-5 py-3">
+                                {% if rate.is_stale %}
+                                    <span class="badge bg-amber-50 text-amber-700">Desactualizada</span>
+                                {% else %}
+                                    <span class="badge bg-monaca-50 text-monaca-800">Fresca</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="px-5 py-10 text-center text-sm text-slate-400">
+                                Aún no hay tasas. Ejecuta <code class="rounded bg-slate-100 px-1.5 py-0.5">make fetch</code> o usa el botón de actualización.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="mt-8 flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-slate-900">Keys recientes</h2>
+        <a href="/admin/api-keys" class="text-sm font-semibold text-monaca-700 hover:text-monaca-800">Ver todas →</a>
+    </div>
+
+    <section class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[720px] text-left">
+                <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-400">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">Nombre</th>
+                        <th class="px-4 py-3 font-semibold">Key</th>
+                        <th class="px-4 py-3 font-semibold">Permisos</th>
+                        <th class="px-4 py-3 font-semibold">Último uso</th>
+                        <th class="px-5 py-3 font-semibold">Estado</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for key in recent_keys %}
+                        <tr class="hover:bg-slate-50/60">
+                            <td class="px-5 py-3 text-sm font-semibold text-slate-900">{{ key.name }}</td>
+                            <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ key.display_key }}</td>
+                            <td class="px-4 py-3 text-sm text-slate-500">{{ key.scopes }}</td>
+                            <td class="px-4 py-3 text-xs text-slate-400">{{ key.last_used }}</td>
+                            <td class="px-5 py-3">
+                                {% if key.status == "Activa" %}
+                                    <span class="badge bg-monaca-50 text-monaca-800">{{ key.status }}</span>
+                                {% elif key.status == "Expirada" %}
+                                    <span class="badge bg-amber-50 text-amber-700">{{ key.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-red-50 text-red-700">{{ key.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="px-5 py-10 text-center text-sm text-slate-400">
+                                Todavía no hay API keys. <a href="/admin/api-keys/create" class="font-semibold text-monaca-700">Crea la primera</a>.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

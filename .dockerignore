@@ -1,0 +1,13 @@
+.git
+.gitignore
+.idea
+.env
+.env.*
+!.env.example
+target
+node_modules
+public/build
+public/hot
+storage
+*.log
+.DS_Store
