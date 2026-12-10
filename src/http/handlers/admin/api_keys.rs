@@ -2,6 +2,7 @@ use laravel::auth::Authenticated;
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::time::ToSpan;
+use laravel::time::Timestamp;
 use laravel::validation::{Valid, invalid};
 use laravel::view::{View, data, view};
 
@@ -106,6 +107,35 @@ pub async fn show(Params(id): Params<i64>, user: Authenticated<User>) -> laravel
         },
     )
     .with_header("cache-control", "no-store"))
+}
+
+pub async fn rotate(Params(id): Params<i64>, user: Authenticated<User>) -> laravel::Result<Redirect> {
+    let mut key = ApiKey::find_or_fail(id).await?;
+
+    let generated = api_key::generate();
+
+    // La duración original se mide desde la rotación anterior (o la creación) para que las
+    // rotaciones sucesivas no alarguen la ventana de expiración.
+    let anchor = key.rotated_at.unwrap_or(key.created_at);
+    let now: Timestamp = laravel::now().into();
+    let expires_at = key.expires_at.map(|expires_at| now + (expires_at - anchor));
+
+    key.update()
+        .key_prefix(generated.prefix)
+        .last_four(generated.last_four)
+        .key_hash(generated.hash)
+        .expires_at(expires_at)
+        .revoked_at(None::<Timestamp>)
+        .revoked_by(None::<i64>)
+        .last_used_at(None::<Timestamp>)
+        .last_used_ip(None::<String>)
+        .rotated_at(laravel::now())
+        .rotated_by(Some(user.id))
+        .await?;
+
+    Ok(Redirect::to(format!("/admin/api-keys/{}", key.id))
+        .with("status", "API key rotada. La key anterior dejó de funcionar.")
+        .with("new_api_key", generated.plaintext))
 }
 
 pub async fn revoke(

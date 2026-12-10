@@ -22,6 +22,7 @@ pub fn routes(route: &mut Router) {
             route.post("/admin/api-keys", admin::api_keys::store);
             route.get("/admin/api-keys/{api_key}", admin::api_keys::show);
             route.post("/admin/api-keys/{api_key}/revoke", admin::api_keys::revoke);
+            route.post("/admin/api-keys/{api_key}/rotate", admin::api_keys::rotate);
             route.post("/admin/api-keys/{api_key}/delete", admin::api_keys::destroy);
 
             route.get("/admin/status", admin::status::index);

@@ -13,8 +13,10 @@ pub struct ApiKey {
     pub last_used_ip: Option<String>,
     pub expires_at: Option<Timestamp>,
     pub revoked_at: Option<Timestamp>,
+    pub rotated_at: Option<Timestamp>,
     pub created_by: Option<i64>,
     pub revoked_by: Option<i64>,
+    pub rotated_by: Option<i64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

@@ -88,9 +88,18 @@
                     <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Revocada</dt>
                     <dd class="mt-1 text-sm text-slate-700">{{ key.revoked_at }}</dd>
                 </div>
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Rotada</dt>
+                    <dd class="mt-1 text-sm text-slate-700">{{ key.rotated_at }}</dd>
+                </div>
             </dl>
 
             <div class="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+                <form method="POST" action="/admin/api-keys/{{ key.id }}/rotate" onsubmit="return confirm('¿Rotar esta API key? La key actual dejará de funcionar inmediatamente y la nueva solo se mostrará una vez.');">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn-secondary">Rotar key</button>
+                </form>
+
                 {% if key.status != "Revocada" %}
                     <form method="POST" action="/admin/api-keys/{{ key.id }}/revoke" onsubmit="return confirm('¿Revocar esta API key? Los consumidores dejarán de tener acceso inmediatamente.');">
                         {{ csrf_field() }}

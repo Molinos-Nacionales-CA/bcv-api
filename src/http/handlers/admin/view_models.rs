@@ -41,6 +41,7 @@ pub struct ApiKeyDetail {
     pub last_used_ip: String,
     pub expires_at: String,
     pub revoked_at: String,
+    pub rotated_at: String,
     pub status: String,
 }
 
@@ -56,6 +57,7 @@ impl From<&ApiKey> for ApiKeyDetail {
             last_used_ip: key.last_used_ip.clone().unwrap_or_else(|| "—".to_owned()),
             expires_at: timestamp_or(key.expires_at, "Nunca"),
             revoked_at: timestamp_or(key.revoked_at, "—"),
+            rotated_at: timestamp_or(key.rotated_at, "—"),
             status: key.status().to_owned(),
         }
     }
