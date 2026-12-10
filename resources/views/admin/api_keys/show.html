@@ -17,22 +17,40 @@
             {% endif %}
         </div>
 
-        {% if session("new_api_key") %}
-            <div class="mt-6 rounded-xl border border-monaca-yellow bg-monaca-yellow/15 p-5" x-data="{ copied: false }">
+        {% set new_api_key = session("new_api_key") %}
+
+        {% if new_api_key %}
+            <div class="mt-6 rounded-xl border border-monaca-yellow bg-monaca-yellow/15 p-5" x-data="copyText">
                 <p class="text-sm font-semibold text-monaca-900">Guarda esta key ahora</p>
                 <p class="mt-1 text-xs text-monaca-800">Por seguridad no se volverá a mostrar. Si la pierdes, crea una nueva y revoca esta.</p>
 
                 <div class="mt-4 flex flex-col gap-2 sm:flex-row">
-                    <code class="min-w-0 flex-1 break-all rounded-lg border border-monaca-yellow/40 bg-white px-4 py-3 font-mono text-sm text-monaca-900">{{ session("new_api_key") }}</code>
+                    <code
+                        x-ref="key"
+                        @click="select($el)"
+                        title="Haz clic para seleccionar la key completa"
+                        class="min-w-0 flex-1 cursor-text select-all break-all rounded-lg border border-monaca-yellow/40 bg-white px-4 py-3 font-mono text-sm text-monaca-900"
+                    >{{ new_api_key }}</code>
                     <button
                         type="button"
                         class="btn-primary shrink-0"
-                        @click="navigator.clipboard.writeText('{{ session("new_api_key") }}'); copied = true; setTimeout(() => copied = false, 1500)"
+                        @click="copy($refs.key)"
                     >
-                        <span x-show="!copied">Copiar</span>
-                        <span x-show="copied" x-cloak>Copiada</span>
+                        <span x-show="state === 'idle'">Copiar</span>
+                        <span x-show="state === 'copied'" x-cloak>Copiada</span>
+                        <span x-show="state === 'error'" x-cloak>No se pudo copiar</span>
                     </button>
                 </div>
+
+                <p
+                    x-show="state === 'error'"
+                    x-cloak
+                    role="status"
+                    aria-live="polite"
+                    class="mt-2 text-xs font-medium text-monaca-900"
+                >
+                    El navegador bloqueó el portapapeles. La key quedó seleccionada: cópiala manualmente con Ctrl/Cmd + C.
+                </p>
             </div>
         {% endif %}
 
