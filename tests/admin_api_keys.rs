@@ -117,7 +117,10 @@ async fn an_admin_can_rotate_an_active_key(app: Application) -> laravel::Result<
         .acting_as(&user)
         .await
         .assert_redirect_to(format!("/admin/api-keys/{}", key.id))
-        .assert_session_has("status", "API key rotada. La key anterior dejó de funcionar.")
+        .assert_session_has(
+            "status",
+            "API key rotada. La key anterior dejó de funcionar.",
+        )
         .assert_session_where("new_api_key", move |new_key: String| {
             let valid = new_key.starts_with("bcv_") && new_key.len() == 52;
             *slot.lock().expect("the slot should lock") = Some(new_key);
@@ -133,9 +136,11 @@ async fn an_admin_can_rotate_an_active_key(app: Application) -> laravel::Result<
     assert_eq!(rotated.rotated_by, Some(user.id));
     assert!(rotated.rotated_at.is_some());
     assert!(rotated.is_active());
-    assert!(rotated
-        .expires_at
-        .is_some_and(|expires_at| expires_at > laravel::now().into()));
+    assert!(
+        rotated
+            .expires_at
+            .is_some_and(|expires_at| expires_at > laravel::now().into())
+    );
 
     // La key anterior deja de funcionar y la nueva pasa a ser válida.
     app.get("/api/v1/status")
@@ -195,7 +200,9 @@ async fn rotating_a_revoked_key_reactivates_it(app: Application) -> laravel::Res
 }
 
 #[laravel::test]
-async fn rotating_an_expired_key_renews_the_original_window(app: Application) -> laravel::Result<()> {
+async fn rotating_an_expired_key_renews_the_original_window(
+    app: Application,
+) -> laravel::Result<()> {
     let user = admin().await;
     let generated = api_key::generate();
     let created = laravel::now() - 40.days();

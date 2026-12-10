@@ -133,8 +133,9 @@ Respuesta:
 
 - `/admin/login`: acceso con email y contraseña.
 - `/admin`: dashboard con estado del BCV y keys recientes.
-- `/admin/api-keys`: listar, crear, revocar y eliminar keys.
+- `/admin/api-keys`: listar, crear, rotar, revocar y eliminar keys.
 - `/admin/status`: tasas actuales, último fetch, historial y botón "Actualizar ahora".
+- `/admin/activity`: registro de actividad con usuario, entidad y cambios.
 - `/admin/users`: listar, buscar, crear, editar, activar/desactivar y eliminar usuarios.
 - `/admin/profile`: editar los datos del usuario autenticado y cambiar su contraseña.
 
@@ -142,7 +143,7 @@ El avatar del topbar abre el menú de usuario con “Mi perfil” y “Cerrar se
 
 El panel usa el logo de Monaca en el sidebar, login y home. El favicon usa solo la espiga que forma la M.
 
-La key completa solo se muestra una vez al crearla. Se guarda únicamente su hash SHA-256.
+La key completa solo se muestra una vez al crearla o al rotarla. Se guarda únicamente su hash SHA-256.
 
 ## Usuarios
 

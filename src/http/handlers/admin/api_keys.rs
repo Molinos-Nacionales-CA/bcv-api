@@ -1,8 +1,8 @@
 use laravel::auth::Authenticated;
 use laravel::model::create;
 use laravel::prelude::*;
-use laravel::time::ToSpan;
 use laravel::time::Timestamp;
+use laravel::time::ToSpan;
 use laravel::validation::{Valid, invalid};
 use laravel::view::{View, data, view};
 
@@ -109,7 +109,10 @@ pub async fn show(Params(id): Params<i64>, user: Authenticated<User>) -> laravel
     .with_header("cache-control", "no-store"))
 }
 
-pub async fn rotate(Params(id): Params<i64>, user: Authenticated<User>) -> laravel::Result<Redirect> {
+pub async fn rotate(
+    Params(id): Params<i64>,
+    user: Authenticated<User>,
+) -> laravel::Result<Redirect> {
     let mut key = ApiKey::find_or_fail(id).await?;
 
     let generated = api_key::generate();
@@ -134,7 +137,10 @@ pub async fn rotate(Params(id): Params<i64>, user: Authenticated<User>) -> larav
         .await?;
 
     Ok(Redirect::to(format!("/admin/api-keys/{}", key.id))
-        .with("status", "API key rotada. La key anterior dejó de funcionar.")
+        .with(
+            "status",
+            "API key rotada. La key anterior dejó de funcionar.",
+        )
         .with("new_api_key", generated.plaintext))
 }
 

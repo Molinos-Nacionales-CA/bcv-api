@@ -59,6 +59,12 @@
                     </svg>
                     Estado del BCV
                 </a>
+                <a href="/admin/activity" class="{% if active == 'activity' %}sidebar-link-active{% else %}sidebar-link{% endif %}">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    Actividad
+                </a>
                 <a href="/admin/users" class="{% if active == 'users' %}sidebar-link-active{% else %}sidebar-link{% endif %}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />

@@ -16,8 +16,10 @@ BCV API is a Laravel for Rust application that exposes the official BCV exchange
 - `src/app.rs` — application configuration, migrations, auth, commands, and routes.
 - `src/routes/` — web and API route definitions.
 - `src/http/handlers/` — handlers by resource (`admin`, `rates`, `public`).
-- `src/http/middleware/` — API key and active-user middleware.
+- `src/http/middleware/` — API key, active-user, and activity-causer middleware.
 - `src/models/` — models, policies, and factories.
+- `src/activity/` — activity log recording and per-model labels.
+- `src/listeners/` — model event listeners that write the activity log.
 - `src/bcv/` — BCV client, parser, repository, and sync.
 - `src/jobs/` — queued jobs (`SyncRates`).
 - `src/console/` — console commands and the scheduler.
@@ -86,6 +88,7 @@ Before finishing a change:
 - Keep models, their factories, and policies in the same model file.
 - Put queued jobs in `src/jobs/`; the scheduler lives in `src/console/mod.rs`. The BCV sync job is `SyncRates` (`bcv.fetch`) and uses the `bcv-sync` cache lock.
 - API keys are stored as SHA-256 hashes and use `rates:read` / `rates:refresh` scopes.
+- Every model write is recorded in `activity_logs` by listeners under `src/listeners/`; sensitive columns (`password`, `remember_token`, `key_hash`) are redacted.
 - All active users are administrators. Protect against self-deactivation/deletion and removing the last active user.
 - Sessions, cache, locks, and queues live in Valkey. PostgreSQL keeps application data and `failed_jobs`.
 - Tests use `#[laravel::test]`; `src/testing.rs` forces memory sessions/cache and the sync queue, so tests do not need Valkey.

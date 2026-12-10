@@ -1,7 +1,7 @@
 use laravel::time::Timestamp;
 use serde::Serialize;
 
-use crate::models::{ApiKey, ExchangeRate, ExchangeRateFetch, User};
+use crate::models::{ActivityLog, ApiKey, ExchangeRate, ExchangeRateFetch, User};
 
 #[derive(Serialize)]
 pub struct ApiKeyRow {
@@ -157,6 +157,120 @@ impl From<&User> for UserFormView {
             email: user.email.clone(),
             active: user.active,
         }
+    }
+}
+
+#[derive(Serialize)]
+pub struct ActivityRow {
+    pub id: i64,
+    pub event: String,
+    pub event_label: String,
+    pub subject_type: String,
+    pub subject_label: String,
+    pub subject_id: String,
+    pub causer: String,
+    pub created_at: String,
+    pub summary: String,
+    pub changes: Vec<ActivityChange>,
+}
+
+#[derive(Serialize)]
+pub struct ActivityChange {
+    pub column: String,
+    pub old: String,
+    pub new: String,
+    pub redacted: bool,
+}
+
+impl From<ActivityLog> for ActivityRow {
+    fn from(log: ActivityLog) -> Self {
+        let changes: Vec<ActivityChange> = log
+            .properties
+            .get("changes")
+            .and_then(|changes| changes.as_object())
+            .map(|changes| {
+                changes
+                    .iter()
+                    .map(|(column, entry)| ActivityChange {
+                        column: column.clone(),
+                        old: json_text(entry.get("old")),
+                        new: json_text(entry.get("new")),
+                        redacted: entry
+                            .get("redacted")
+                            .and_then(|redacted| redacted.as_bool())
+                            .unwrap_or(false),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        let summary = summary(&changes);
+
+        Self {
+            id: log.id,
+            event: log.event.clone(),
+            event_label: event_label(&log.event),
+            subject_type: subject_label(&log.subject_type),
+            subject_label: log
+                .subject_label
+                .clone()
+                .unwrap_or_else(|| format!("#{}", log.subject_id)),
+            subject_id: log.subject_id,
+            causer: log
+                .causer_name
+                .clone()
+                .unwrap_or_else(|| "Sistema".to_owned()),
+            created_at: log.created_at.to_string(),
+            summary,
+            changes,
+        }
+    }
+}
+
+fn event_label(event: &str) -> String {
+    match event {
+        "created" => "Creado",
+        "updated" => "Actualizado",
+        "deleted" => "Eliminado",
+        other => other,
+    }
+    .to_owned()
+}
+
+fn subject_label(kind: &str) -> String {
+    match kind {
+        "api_key" => "API key",
+        "user" => "Usuario",
+        "exchange_rate" => "Tasa",
+        "exchange_rate_fetch" => "Sincronización",
+        other => other,
+    }
+    .to_owned()
+}
+
+fn summary(changes: &[ActivityChange]) -> String {
+    if changes.is_empty() {
+        return "Sin cambios registrados".to_owned();
+    }
+
+    let mut columns: Vec<&str> = changes
+        .iter()
+        .take(3)
+        .map(|change| change.column.as_str())
+        .collect();
+
+    if changes.len() > 3 {
+        columns.push("…");
+    }
+
+    columns.join(", ")
+}
+
+fn json_text(value: Option<&serde_json::Value>) -> String {
+    match value {
+        None | Some(serde_json::Value::Null) => "—".to_owned(),
+        Some(serde_json::Value::String(text)) => text.clone(),
+        Some(value) => value.to_string(),
     }
 }
 

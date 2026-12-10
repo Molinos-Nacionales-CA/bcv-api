@@ -1,0 +1,117 @@
+{% extends "layouts.admin" %}
+
+{% block title %}Actividad{% endblock %}
+{% block section %}Sistema{% endblock %}
+{% block page_title %}Actividad{% endblock %}
+
+{% block content %}
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-slate-500">Registro de los cambios realizados sobre los modelos de la aplicación.</p>
+    </div>
+
+    <section class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[900px] text-left">
+                <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-400">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">Fecha</th>
+                        <th class="px-4 py-3 font-semibold">Usuario</th>
+                        <th class="px-4 py-3 font-semibold">Acción</th>
+                        <th class="px-4 py-3 font-semibold">Entidad</th>
+                        <th class="px-4 py-3 font-semibold">Cambios</th>
+                        <th class="px-5 py-3 text-right font-semibold">Detalle</th>
+                    </tr>
+                </thead>
+
+                {% for log in logs.data %}
+                    <tbody x-data="{ open: false }" class="border-t border-slate-100">
+                        <tr class="hover:bg-slate-50/60">
+                            <td class="whitespace-nowrap px-5 py-4 font-mono text-xs text-slate-400">{{ log.created_at }}</td>
+                            <td class="px-4 py-4 text-sm text-slate-700">{{ log.causer }}</td>
+                            <td class="px-4 py-4">
+                                {% if log.event == "created" %}
+                                    <span class="badge bg-monaca-50 text-monaca-800">{{ log.event_label }}</span>
+                                {% elif log.event == "updated" %}
+                                    <span class="badge bg-sky-50 text-sky-700">{{ log.event_label }}</span>
+                                {% else %}
+                                    <span class="badge bg-red-50 text-red-700">{{ log.event_label }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-4">
+                                <p class="text-sm font-medium text-slate-800">{{ log.subject_type }}</p>
+                                <p class="text-xs text-slate-400">{{ log.subject_label }} · #{{ log.subject_id }}</p>
+                            </td>
+                            <td class="px-4 py-4 font-mono text-xs text-slate-500">{{ log.summary }}</td>
+                            <td class="px-5 py-4 text-right">
+                                <button type="button" class="btn-secondary px-3 py-2 text-xs" @click="open = !open" :aria-expanded="open">
+                                    <span x-show="!open">Ver</span>
+                                    <span x-show="open" x-cloak>Ocultar</span>
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr x-show="open" x-cloak class="bg-slate-50/60">
+                            <td colspan="6" class="px-5 py-4">
+                                {% if log.changes|length %}
+                                    <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                        <table class="w-full text-left text-xs">
+                                            <thead class="border-b border-slate-100 bg-slate-50 uppercase tracking-[0.12em] text-slate-400">
+                                                <tr>
+                                                    <th class="px-4 py-2 font-semibold">Columna</th>
+                                                    <th class="px-4 py-2 font-semibold">Antes</th>
+                                                    <th class="px-4 py-2 font-semibold">Después</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-slate-100">
+                                                {% for change in log.changes %}
+                                                    <tr>
+                                                        <td class="px-4 py-2 font-mono text-slate-600">{{ change.column }}</td>
+                                                        {% if change.redacted %}
+                                                            <td class="px-4 py-2 text-slate-400" colspan="2">Valor oculto por seguridad</td>
+                                                        {% else %}
+                                                            <td class="break-all px-4 py-2 font-mono text-slate-500">{{ change.old }}</td>
+                                                            <td class="break-all px-4 py-2 font-mono text-slate-700">{{ change.new }}</td>
+                                                        {% endif %}
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <p class="text-xs text-slate-400">Sin cambios registrados.</p>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                {% else %}
+                    <tbody>
+                        <tr>
+                            <td colspan="6" class="px-5 py-14 text-center">
+                                <p class="text-sm font-medium text-slate-500">Todavía no hay actividad registrada.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                {% endfor %}
+            </table>
+        </div>
+
+        {% if logs.last_page > 1 %}
+            <nav class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 text-xs">
+                <p class="text-slate-400">Página {{ logs.current_page }} de {{ logs.last_page }} · {{ logs.total }} registros</p>
+                <div class="flex flex-wrap items-center gap-1">
+                    {% for link in logs.links %}
+                        {% if link.url %}
+                            <a
+                                href="{{ link.url }}"
+                                class="rounded-md px-3 py-1.5 font-medium {% if link.active %}bg-monaca-600 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}"
+                                {% if link.active %}aria-current="page"{% endif %}
+                            >{{ link.label|safe }}</a>
+                        {% else %}
+                            <span class="rounded-md px-3 py-1.5 text-slate-300">{{ link.label|safe }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </nav>
+        {% endif %}
+    </section>
+{% endblock %}
