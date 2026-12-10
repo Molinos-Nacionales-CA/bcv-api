@@ -90,7 +90,9 @@ async fn the_key_detail_page_offers_the_new_key_for_copying(
         .await
         .assert_ok()
         .assert_see(&generated.plaintext)
-        .assert_see("Copiar");
+        .assert_see("Copiar")
+        .assert_see_html("data-confirm-title=\"Rotar API key\"")
+        .assert_dont_see("return confirm(");
 
     Ok(())
 }

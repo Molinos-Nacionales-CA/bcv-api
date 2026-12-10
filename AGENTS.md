@@ -84,6 +84,7 @@ Before finishing a change:
 - The UI is in Spanish. Keep user-facing copy, validation messages, and flash messages in Spanish.
 - Use the MONACA palette from `resources/css/app.css`. The logo green is `#00A950` and is exposed as `monaca-logo`; the sidebar, dashboard hero, and avatar use it. Keep white text readable on green backgrounds.
 - Use MiniJinja templates and Alpine.js. Do not introduce Inertia or React.
+- Confirm destructive actions with the Alpine `confirm` store (`data-confirm-*` on the form plus `@submit.prevent="$store.confirm.ask($el)"`); never use native `confirm()` or `alert()`.
 - Keep handlers resource-oriented (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`) and put admin handlers under `src/http/handlers/admin/`.
 - Keep models, their factories, and policies in the same model file.
 - Put queued jobs in `src/jobs/`; the scheduler lives in `src/console/mod.rs`. The BCV sync job is `SyncRates` (`bcv.fetch`) and uses the `bcv-sync` cache lock.

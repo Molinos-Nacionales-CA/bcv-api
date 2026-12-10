@@ -63,7 +63,22 @@
                                     <a href="/admin/users/{{ user.id }}/edit" class="btn-secondary px-3 py-2 text-xs">Editar</a>
 
                                     {% if user.can_toggle %}
-                                        <form method="POST" action="/admin/users/{{ user.id }}/toggle" class="inline" onsubmit="return confirm('¿Cambiar el estado de este usuario?');">
+                                        <form
+                                            method="POST"
+                                            action="/admin/users/{{ user.id }}/toggle"
+                                            class="inline"
+                                            {% if user.active %}
+                                                data-confirm-title="Desactivar usuario"
+                                                data-confirm-message="El usuario perderá el acceso y su sesión se cerrará en la siguiente petición."
+                                                data-confirm-label="Desactivar"
+                                            {% else %}
+                                                data-confirm-title="Activar usuario"
+                                                data-confirm-message="El usuario podrá volver a iniciar sesión en el panel."
+                                                data-confirm-label="Activar"
+                                                data-confirm-tone="primary"
+                                            {% endif %}
+                                            @submit.prevent="$store.confirm.ask($el)"
+                                        >
                                             {{ csrf_field() }}
                                             <button type="submit" class="btn-secondary px-3 py-2 text-xs">
                                                 {% if user.active %}Desactivar{% else %}Activar{% endif %}
@@ -72,7 +87,15 @@
                                     {% endif %}
 
                                     {% if user.can_delete %}
-                                        <form method="POST" action="/admin/users/{{ user.id }}/delete" class="inline" onsubmit="return confirm('¿Eliminar definitivamente este usuario? Sus sesiones se cerrarán.');">
+                                        <form
+                                            method="POST"
+                                            action="/admin/users/{{ user.id }}/delete"
+                                            class="inline"
+                                            data-confirm-title="Eliminar usuario"
+                                            data-confirm-message="Se eliminará la cuenta {{ user.email }} y sus sesiones se cerrarán. Esta acción no se puede deshacer."
+                                            data-confirm-label="Eliminar usuario"
+                                            @submit.prevent="$store.confirm.ask($el)"
+                                        >
                                             {{ csrf_field() }}
                                             <button type="submit" class="rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50">Eliminar</button>
                                         </form>

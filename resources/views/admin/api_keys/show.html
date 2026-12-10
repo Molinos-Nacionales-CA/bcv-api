@@ -95,18 +95,40 @@
             </dl>
 
             <div class="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
-                <form method="POST" action="/admin/api-keys/{{ key.id }}/rotate" onsubmit="return confirm('¿Rotar esta API key? La key actual dejará de funcionar inmediatamente y la nueva solo se mostrará una vez.');">
+                <form
+                    method="POST"
+                    action="/admin/api-keys/{{ key.id }}/rotate"
+                    data-confirm-title="Rotar API key"
+                    data-confirm-message="La key actual dejará de funcionar inmediatamente. La nueva solo se mostrará una vez."
+                    data-confirm-label="Rotar key"
+                    data-confirm-tone="primary"
+                    @submit.prevent="$store.confirm.ask($el)"
+                >
                     {{ csrf_field() }}
                     <button type="submit" class="btn-secondary">Rotar key</button>
                 </form>
 
                 {% if key.status != "Revocada" %}
-                    <form method="POST" action="/admin/api-keys/{{ key.id }}/revoke" onsubmit="return confirm('¿Revocar esta API key? Los consumidores dejarán de tener acceso inmediatamente.');">
+                    <form
+                        method="POST"
+                        action="/admin/api-keys/{{ key.id }}/revoke"
+                        data-confirm-title="Revocar API key"
+                        data-confirm-message="Los consumidores dejarán de tener acceso inmediatamente."
+                        data-confirm-label="Revocar key"
+                        @submit.prevent="$store.confirm.ask($el)"
+                    >
                         {{ csrf_field() }}
                         <button type="submit" class="btn-danger">Revocar API key</button>
                     </form>
                 {% else %}
-                    <form method="POST" action="/admin/api-keys/{{ key.id }}/delete" onsubmit="return confirm('¿Eliminar definitivamente esta API key revocada?');">
+                    <form
+                        method="POST"
+                        action="/admin/api-keys/{{ key.id }}/delete"
+                        data-confirm-title="Eliminar API key"
+                        data-confirm-message="Esta acción es permanente y no se puede deshacer."
+                        data-confirm-label="Eliminar key"
+                        @submit.prevent="$store.confirm.ask($el)"
+                    >
                         {{ csrf_field() }}
                         <button type="submit" class="btn-danger">Eliminar API key</button>
                     </form>

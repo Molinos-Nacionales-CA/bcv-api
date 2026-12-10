@@ -125,6 +125,107 @@ function createCopyText(): CopyTextComponent {
 
 Alpine.data('copyText', () => createCopyText());
 
+type ConfirmTone = 'danger' | 'primary';
+
+interface ConfirmStore {
+    open: boolean;
+    title: string;
+    message: string;
+    confirmLabel: string;
+    cancelLabel: string;
+    tone: ConfirmTone;
+    ask(form: HTMLFormElement): void;
+    accept(): void;
+    cancel(): void;
+    trapTab(event: KeyboardEvent, root: HTMLElement): void;
+}
+
+function createConfirmStore(): ConfirmStore {
+    let pending: HTMLFormElement | null = null;
+    let previousFocus: HTMLElement | null = null;
+
+    const release = () => {
+        document.documentElement.style.overflow = '';
+        previousFocus?.focus();
+        previousFocus = null;
+    };
+
+    return {
+        open: false,
+        title: '',
+        message: '',
+        confirmLabel: 'Confirmar',
+        cancelLabel: 'Cancelar',
+        tone: 'danger',
+
+        ask(form) {
+            const data = form.dataset;
+
+            pending = form;
+            previousFocus =
+                document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+            this.title = data.confirmTitle ?? '¿Confirmar acción?';
+            this.message = data.confirmMessage ?? '';
+            this.confirmLabel = data.confirmLabel ?? 'Confirmar';
+            this.cancelLabel = data.confirmCancel ?? 'Cancelar';
+            this.tone = data.confirmTone === 'primary' ? 'primary' : 'danger';
+            this.open = true;
+
+            document.documentElement.style.overflow = 'hidden';
+        },
+
+        accept() {
+            const form = pending;
+
+            pending = null;
+            this.open = false;
+            release();
+
+            form?.submit();
+        },
+
+        cancel() {
+            if (!this.open) {
+                return;
+            }
+
+            pending = null;
+            this.open = false;
+            release();
+        },
+
+        trapTab(event, root) {
+            if (!this.open) {
+                return;
+            }
+
+            const focusable = Array.from(
+                root.querySelectorAll<HTMLElement>(
+                    'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                ),
+            ).filter((element) => element.offsetParent !== null);
+
+            if (focusable.length === 0) {
+                return;
+            }
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            } else if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            }
+        },
+    };
+}
+
+Alpine.store('confirm', createConfirmStore());
+
 (window as unknown as { Alpine: typeof Alpine }).Alpine = Alpine;
 
 Alpine.start();

@@ -156,5 +156,59 @@
                 {% block content %}{% endblock %}
             </main>
         </div>
+
+        <div
+            x-data="{}"
+            x-show="$store.confirm.open"
+            x-cloak
+            x-transition.opacity
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+            aria-describedby="confirm-message"
+            class="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/40 p-4 backdrop-blur-sm sm:items-center"
+            @keydown.escape.window="$store.confirm.cancel()"
+            @keydown.tab="$store.confirm.trapTab($event, $el)"
+            @click.self="$store.confirm.cancel()"
+        >
+            <div
+                x-effect="if ($store.confirm.open) $nextTick(() => $refs.accept?.focus())"
+                class="w-full max-w-md rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl"
+                @click.stop
+            >
+                <div class="flex items-start gap-4">
+                    <span
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                        :class="$store.confirm.tone === 'primary' ? 'bg-monaca-50 text-monaca-700' : 'bg-red-50 text-red-600'"
+                        aria-hidden="true"
+                    >
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 id="confirm-title" class="text-base font-semibold text-slate-900" x-text="$store.confirm.title"></h2>
+                        <p id="confirm-message" class="mt-1.5 text-sm text-slate-500" x-text="$store.confirm.message"></p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        @click="$store.confirm.cancel()"
+                        x-text="$store.confirm.cancelLabel"
+                    ></button>
+                    <button
+                        type="button"
+                        x-ref="accept"
+                        class="btn"
+                        :class="$store.confirm.tone === 'primary' ? 'btn-primary' : 'btn-danger'"
+                        @click="$store.confirm.accept()"
+                        x-text="$store.confirm.confirmLabel"
+                    ></button>
+                </div>
+            </div>
+        </div>
     </body>
 </html>
